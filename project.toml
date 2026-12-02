@@ -1,0 +1,8 @@
+[_]
+schema-version = "1.0"
+
+[build]
+builder = "heroku/builder:26"
+
+[[build.buildpacks]]
+uri = "heroku/python"

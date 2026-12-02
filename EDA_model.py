@@ -1,115 +1,116 @@
-import streamlit as st
-import pandas as pd
-import numpy as np
-import plotly.express as px
-import matplotlib.pyplot as plt 
+"""Exploratory panel for the Portuguese bank marketing data."""
 import matplotlib
-matplotlib.use('Agg')
-import seaborn as sns
-#sns.set()
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import plotly.express as px
 import scipy.stats as stats
+import streamlit as st
 
-df = pd.read_csv('data/Bank_Portugal.csv')
-num_var = [var for var in df.columns if df[var].dtypes == "int64"]
-cat_var = [var for var in df.columns if df[var].dtypes == "object"]
-df_num = df[num_var]
-df_cat=df[cat_var]
-def run_EDA_model():
-
-#	engin_types = ['Pre-engineering','Post-engineering']
-	engin= st.sidebar.selectbox('Engineering of dataset',['Pre-engineering','Post-engineering'])
-	if engin == 'Pre-engineering':
-		col1,col2=st.columns(2)	
-		with col1:
-			with st.expander('Numerical variables'):
-				st.write(num_var)
-		with col2:
-			with st.expander('Categorical variables'):
-				st.write(cat_var)
-		with st.expander('Description of Numerical data'):
-			st.table(df[num_var].describe())
+PLOT_LAYOUT = dict(
+    paper_bgcolor="#0D1219",
+    plot_bgcolor="#0D1219",
+    font=dict(color="#94A6BB", size=11),
+    margin=dict(l=10, r=10, t=40, b=10),
+)
 
 
-		# col3,col4=st.columns(2)
-		# with col3:
-		# 	with st.expander('Age boxplot'):
-		# 		fig = plt.figure()
-		# 		sns.boxplot(data = df_num['age'],orient='h',palette='ch:s=.25,rot=-.25')		
-		# 		st.write(fig)
-
-		# with col4:
-		# 	with st.expander('Balance boxplot'):
-		# 		fig = plt.figure()
-		# 		sns.boxplot(data = df_num['balance'],orient='h',palette='ch:s=.25,rot=-.25')		
-		# 		st.write(fig)	
-
-		with st.expander('Subscription Ratio Pie Chart'):
-			fig = plt.figure
-			p1=df['subscribe'].value_counts().to_frame()
-			p1 = p1.reset_index()
-			p1.columns = ['Subscription','Counts']
-			p01 = px.pie(p1,names='Subscription',values='Counts')
-			st.plotly_chart(p01,use_container_width=True)	
-		with st.expander("Diagnosing Outliers"):
-			select = num_var
-			option= st.radio("Choose a variable",select)
-
-	#		if option:
-			for i in select:
-				if option == i:
-
-				    # histogram
-					    fig = plt.figure()
-		#			    plt.subplot(1,3,1)
-					    a=px.histogram(df,x=i,title='Histogram')
-					    plt.title("Histogram")
-					    st.plotly_chart(a,use_container_width=True)
-
-	   
-					    # Q-Q plot
-					    fig = plt.figure(figsize=(5,2))
-					    #plt.subplot(1,3,2)
-					    b = stats.probplot(df[i],dist='norm',plot=plt)
-					    plt.ylabel('Variable Quantiles')
-					    st.pyplot(fig)
-
-					    # Boxplot
-					    fig = plt.figure()
-					    plt.subplot(1,3,3)
-					    c = px.box(df, y = i,title='Box Plot')
-					    plt.title("Boxplot")
-					    st.plotly_chart(c,use_container_width=True)
+@st.cache_data(show_spinner=False)
+def load_data():
+    return pd.read_csv("data/Bank_Portugal.csv")
 
 
+@st.cache_data(show_spinner=False)
+def load_trimmed():
+    return pd.read_csv("data/TrimmedOutlierTrainSet.csv")
 
-	if engin == 'Post-engineering':
-		trimmed = pd.read_csv('data/TrimmedOutlierTrainSet.csv') 				    
-		with st.expander("Diagnosing Outliers - Engineered"):
-			select = num_var
-			option= st.radio("Choose a variable",select)
 
-	#		if option:
-			for i in select:
-				if option == i:
+def run_EDA_model() -> None:
+    df = load_data()
+    numeric = df.select_dtypes(include=np.number).columns.tolist()
+    categorical = df.select_dtypes(exclude=np.number).columns.tolist()
 
-			    # histogram
-				    fig = plt.figure()
-	#			    plt.subplot(1,3,1)
-				    a=px.histogram(trimmed,x=i,title='Histogram',nbins=50)
-				    plt.title("Histogram")
-				    st.plotly_chart(a,use_container_width=True)
+    st.markdown("## Before the model, the data")
+    st.markdown(
+        "45,211 phone contacts from a Portuguese retail bank, 2008 to 2010. The target is "
+        "whether the client subscribed to a term deposit. Everything else is either client "
+        "history or a property of the call itself."
+    )
 
-   
-				    # Q-Q plot
-				    fig = plt.figure(figsize=(5,2))
-				    #plt.subplot(1,3,2)
-				    b = stats.probplot(trimmed[i],dist='norm',plot=plt)
-				    plt.ylabel('Variable Quantiles')
-				    st.pyplot(fig)
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Rows", f"{len(df):,}")
+    col2.metric("Numeric columns", len(numeric))
+    col3.metric("Categorical columns", len(categorical))
 
-				    # Boxplot
-				    fig = plt.figure()
-				    plt.subplot(1,3,3)
-				    c = px.box(trimmed, y = i,title='Box Plot')
-				    plt.title("Boxplot")
-				    st.plotly_chart(c,use_container_width=True)
+    engineering = st.sidebar.radio(
+        "Dataset", ["Pre-engineering", "Post-engineering"], key="eda_engineering"
+    )
+
+    tab_structure, tab_outliers = st.tabs(["Structure", "Distributions"])
+
+    with tab_structure:
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**Numeric variables**")
+            st.write(", ".join(numeric))
+        with right:
+            st.markdown("**Categorical variables**")
+            st.write(", ".join(categorical))
+
+        st.markdown("#### Summary statistics")
+        st.dataframe(df[numeric].describe().round(2), width="stretch")
+
+        st.markdown("#### Missing values")
+        missing = df.isna().sum()
+        missing = missing[missing > 0]
+        if missing.empty:
+            st.caption("No missing values in the raw file.")
+        else:
+            st.dataframe(missing.rename("missing"), width="stretch")
+
+        st.markdown("#### Subscription rate")
+        target = df["subscribe"].value_counts().rename_axis("subscribed").reset_index(name="contacts")
+        figure = px.pie(target, names="subscribed", values="contacts", hole=0.55,
+                        color_discrete_sequence=["#22D3EE", "#10B981"])
+        figure.update_layout(**PLOT_LAYOUT)
+        st.plotly_chart(figure, width="stretch")
+
+    with tab_outliers:
+        frame = df if engineering == "Pre-engineering" else load_trimmed()
+        st.caption(
+            "The post-engineering view reads TrimmedOutlierTrainSet.csv, where extreme values "
+            "were capped. Compare the tails before and after."
+        )
+        option = st.selectbox("Variable", numeric, key="eda_variable")
+
+        histogram = px.histogram(frame, x=option, nbins=50, title=f"{option}, raw distribution",
+                                 color_discrete_sequence=["#22D3EE"])
+        histogram.update_layout(**PLOT_LAYOUT)
+        st.plotly_chart(histogram, width="stretch")
+
+        col_a, col_b = st.columns(2)
+        with col_a:
+            box = px.box(frame, y=option, title="Box plot", color_discrete_sequence=["#10B981"])
+            box.update_layout(**PLOT_LAYOUT)
+            st.plotly_chart(box, width="stretch")
+        with col_b:
+            fig, ax = plt.subplots(figsize=(5.0, 3.2), dpi=130)
+            fig.patch.set_facecolor("#0D1219")
+            ax.set_facecolor("#0D1219")
+            stats.probplot(frame[option].dropna(), dist="norm", plot=ax)
+            ax.set_title("Normal Q-Q", color="#E8EEF6", fontsize=10)
+            ax.set_xlabel("Theoretical quantiles", color="#94A6BB", fontsize=8)
+            ax.set_ylabel("Sample quantiles", color="#94A6BB", fontsize=8)
+            ax.tick_params(colors="#94A6BB", labelsize=8)
+            for spine in ax.spines.values():
+                spine.set_color("#1E2938")
+            st.pyplot(fig)
+            plt.close(fig)
+
+        st.caption(
+            "A Q-Q plot that bends away from the line at both ends says the variable has fatter "
+            "tails than a normal distribution. For balance and duration that is expected."
+        )
