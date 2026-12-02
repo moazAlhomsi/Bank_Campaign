@@ -11,8 +11,6 @@ from sklearn.metrics import (RocCurveDisplay, accuracy_score,
                              f1_score, precision_score, recall_score,
                              roc_auc_score)
 
-from ui import inject_theme  # noqa: F401  (theme is injected by the shell)
-
 
 @st.cache_data(show_spinner=False)
 def load_split():
