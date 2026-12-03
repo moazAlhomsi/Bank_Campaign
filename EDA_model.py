@@ -163,6 +163,27 @@ def _variable_diagnostics(df: pd.DataFrame) -> None:
         'That is expected for balance, duration and previous-contact counts.</p>',
         unsafe_allow_html=True,
     )
+    st.markdown("#### All numeric fields, side by side")
+    sample = df.sample(min(700, len(df)), random_state=42)
+    melted = sample[RAW_NUMERIC].melt(var_name="variable", value_name="value")
+    small_multiples = (
+        alt.Chart(melted)
+        .mark_boxplot(size=18, color=ui.EMERALD, extent="min-max")
+        .encode(
+            x=alt.X("value:Q", title=None),
+            y=alt.Y("variable:N", title=None, axis=None),
+            tooltip=["variable:N", alt.Tooltip("value:Q", format=",.1f")],
+        )
+        .properties(width=118, height=150)
+        .facet(column=alt.Column("variable:N", title=None))
+        .resolve_scale(x="independent")
+    )
+    st.altair_chart(ui.facet_style(small_multiples), width="stretch")
+    st.markdown(
+        '<p class="caption">Each field keeps its own scale and the strip uses a 700-contact sample to stay light in the browser. '
+        'The selector above carries the full histogram, Q-Q and box trio on every row; this strip keeps every numeric distribution visible at once.</p>',
+        unsafe_allow_html=True,
+    )
 
 
 def _feature_stage(artifact: dict) -> None:

@@ -266,9 +266,9 @@ def footer(artifact: dict) -> None:
     )
 
 
-def chart_style(chart, height: int = 300):
+def _chart_config(chart):
     return (
-        chart.properties(height=height, background="transparent")
+        chart
         .configure_view(stroke=None)
         .configure_axis(
             labelColor=MUTED, titleColor=MUTED, gridColor="#1A2432",
@@ -280,6 +280,14 @@ def chart_style(chart, height: int = 300):
             labelFontSize=10, titleFontSize=10, orient="top",
         )
     )
+
+
+def chart_style(chart, height: int = 300):
+    return _chart_config(chart.properties(height=height, background="transparent"))
+
+
+def facet_style(chart):
+    return _chart_config(chart)
 
 
 def fmt(value: float, digits: int = 3) -> str:
