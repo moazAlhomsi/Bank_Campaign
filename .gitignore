@@ -1,6 +1,15 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv312/
 venv/
 .env
 .DS_Store
+.pytest_cache/
+artifacts/train.log
+artifacts/train_exit.txt
+artifacts/pytest*.log
+artifacts/verify_bank.py
+artifacts/verify_bank.log
+artifacts/bank-*.png
+artifacts/bank-verification.json

@@ -1,0 +1,344 @@
+{
+  "target": "subscribe",
+  "positive_label": 1,
+  "class_names": [
+    "no term deposit",
+    "term deposit"
+  ],
+  "raw_features": [
+    "age",
+    "balance",
+    "day",
+    "duration",
+    "campaign",
+    "pdays",
+    "previous",
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "month",
+    "poutcome"
+  ],
+  "raw_numeric": [
+    "age",
+    "balance",
+    "day",
+    "duration",
+    "campaign",
+    "pdays",
+    "previous"
+  ],
+  "raw_categorical": [
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "month",
+    "poutcome"
+  ],
+  "modes": {
+    "pre_call": {
+      "mode": "pre_call",
+      "feature_names": [
+        "age",
+        "balance",
+        "day",
+        "campaign",
+        "pdays",
+        "previous",
+        "job_blue-collar",
+        "job_entrepreneur",
+        "job_housemaid",
+        "job_management",
+        "job_retired",
+        "job_self-employed",
+        "job_services",
+        "job_student",
+        "job_technician",
+        "job_unemployed",
+        "job_unknown",
+        "marital_married",
+        "marital_single",
+        "education_secondary",
+        "education_tertiary",
+        "education_unknown",
+        "default_yes",
+        "housing_yes",
+        "loan_yes",
+        "contact_telephone",
+        "contact_unknown",
+        "month_aug",
+        "month_dec",
+        "month_feb",
+        "month_jan",
+        "month_jul",
+        "month_jun",
+        "month_mar",
+        "month_may",
+        "month_nov",
+        "month_oct",
+        "month_sep",
+        "poutcome_other",
+        "poutcome_success",
+        "poutcome_unknown"
+      ],
+      "numeric_names": [
+        "age",
+        "balance",
+        "day",
+        "campaign",
+        "pdays",
+        "previous"
+      ],
+      "categorical_levels": {
+        "job": [
+          "admin.",
+          "blue-collar",
+          "entrepreneur",
+          "housemaid",
+          "management",
+          "retired",
+          "self-employed",
+          "services",
+          "student",
+          "technician",
+          "unemployed",
+          "unknown"
+        ],
+        "marital": [
+          "divorced",
+          "married",
+          "single"
+        ],
+        "education": [
+          "primary",
+          "secondary",
+          "tertiary",
+          "unknown"
+        ],
+        "default": [
+          "no",
+          "yes"
+        ],
+        "housing": [
+          "no",
+          "yes"
+        ],
+        "loan": [
+          "no",
+          "yes"
+        ],
+        "contact": [
+          "cellular",
+          "telephone",
+          "unknown"
+        ],
+        "month": [
+          "apr",
+          "aug",
+          "dec",
+          "feb",
+          "jan",
+          "jul",
+          "jun",
+          "mar",
+          "may",
+          "nov",
+          "oct",
+          "sep"
+        ],
+        "poutcome": [
+          "failure",
+          "other",
+          "success",
+          "unknown"
+        ]
+      },
+      "original_columns": [
+        "age",
+        "balance",
+        "day",
+        "campaign",
+        "pdays",
+        "previous",
+        "job",
+        "marital",
+        "education",
+        "default",
+        "housing",
+        "loan",
+        "contact",
+        "month",
+        "poutcome"
+      ],
+      "n_features": 41
+    },
+    "post_call": {
+      "mode": "post_call",
+      "feature_names": [
+        "age",
+        "balance",
+        "day",
+        "duration",
+        "campaign",
+        "pdays",
+        "previous",
+        "job_blue-collar",
+        "job_entrepreneur",
+        "job_housemaid",
+        "job_management",
+        "job_retired",
+        "job_self-employed",
+        "job_services",
+        "job_student",
+        "job_technician",
+        "job_unemployed",
+        "job_unknown",
+        "marital_married",
+        "marital_single",
+        "education_secondary",
+        "education_tertiary",
+        "education_unknown",
+        "default_yes",
+        "housing_yes",
+        "loan_yes",
+        "contact_telephone",
+        "contact_unknown",
+        "month_aug",
+        "month_dec",
+        "month_feb",
+        "month_jan",
+        "month_jul",
+        "month_jun",
+        "month_mar",
+        "month_may",
+        "month_nov",
+        "month_oct",
+        "month_sep",
+        "poutcome_other",
+        "poutcome_success",
+        "poutcome_unknown"
+      ],
+      "numeric_names": [
+        "age",
+        "balance",
+        "day",
+        "duration",
+        "campaign",
+        "pdays",
+        "previous"
+      ],
+      "categorical_levels": {
+        "job": [
+          "admin.",
+          "blue-collar",
+          "entrepreneur",
+          "housemaid",
+          "management",
+          "retired",
+          "self-employed",
+          "services",
+          "student",
+          "technician",
+          "unemployed",
+          "unknown"
+        ],
+        "marital": [
+          "divorced",
+          "married",
+          "single"
+        ],
+        "education": [
+          "primary",
+          "secondary",
+          "tertiary",
+          "unknown"
+        ],
+        "default": [
+          "no",
+          "yes"
+        ],
+        "housing": [
+          "no",
+          "yes"
+        ],
+        "loan": [
+          "no",
+          "yes"
+        ],
+        "contact": [
+          "cellular",
+          "telephone",
+          "unknown"
+        ],
+        "month": [
+          "apr",
+          "aug",
+          "dec",
+          "feb",
+          "jan",
+          "jul",
+          "jun",
+          "mar",
+          "may",
+          "nov",
+          "oct",
+          "sep"
+        ],
+        "poutcome": [
+          "failure",
+          "other",
+          "success",
+          "unknown"
+        ]
+      },
+      "original_columns": [
+        "age",
+        "balance",
+        "day",
+        "duration",
+        "campaign",
+        "pdays",
+        "previous",
+        "job",
+        "marital",
+        "education",
+        "default",
+        "housing",
+        "loan",
+        "contact",
+        "month",
+        "poutcome"
+      ],
+      "n_features": 42
+    }
+  },
+  "live_models": {
+    "pre_call": "models/live_pre_call.joblib",
+    "post_call": "models/live_post_call.joblib"
+  },
+  "category_baselines": {
+    "job": "admin.",
+    "marital": "divorced",
+    "education": "primary",
+    "default": "no",
+    "housing": "no",
+    "loan": "no",
+    "contact": "cellular",
+    "month": "apr",
+    "poutcome": "failure"
+  },
+  "feature_engineering": {
+    "method": "one-hot encoding with drop_first=True",
+    "original_columns_preserved": true,
+    "duration_removed_in_pre_call": true,
+    "outlier_order": "after feature engineering, fitted inside each outer training fold"
+  }
+}

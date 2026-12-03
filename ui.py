@@ -1,71 +1,173 @@
-"""Shared visual layer for the bank marketing app: obsidian, cyan, emerald."""
-from html import escape
+"""Editorial visual layer for the bank campaign study."""
+from __future__ import annotations
 
 import streamlit as st
-import streamlit.components.v1 as components
+
+OBSIDIAN = "#07090D"
+OBSIDIAN_2 = "#0D1219"
+OBSIDIAN_3 = "#131B26"
+HAIRLINE = "#1E2938"
+INK = "#E8EEF6"
+MUTED = "#94A6BB"
+CYAN = "#22D3EE"
+EMERALD = "#10B981"
+AMBER = "#F59E0B"
 
 CSS = """
 <style>
 :root {
-  --obsidian: #07090D; --obsidian-2: #0D1219; --obsidian-3: #131B26;
-  --hairline: #1E2938; --ink: #E8EEF6; --muted: #94A6BB;
-  --cyan: #22D3EE; --emerald: #10B981; --amber: #F59E0B;
+  --obsidian: #07090D;
+  --obsidian-2: #0D1219;
+  --obsidian-3: #131B26;
+  --hairline: #1E2938;
+  --ink: #E8EEF6;
+  --muted: #94A6BB;
+  --cyan: #22D3EE;
+  --emerald: #10B981;
+  --amber: #F59E0B;
+}
+html, body, [class*="css"] {
+  font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 .stApp { background: var(--obsidian); color: var(--ink); }
-.block-container { max-width: 1040px; padding-top: 2.2rem; padding-bottom: 4rem; }
-h1, h2, h3, h4 { color: var(--ink) !important; letter-spacing: -0.035em; line-height: 1.08; }
-p, label, .stMarkdown, .stCaption, li { color: var(--muted); }
-
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-[data-testid="stVerticalBlock"] > div { animation: rise .45s cubic-bezier(.22,1,.36,1) both; }
-@media (prefers-reduced-motion: reduce) {
-  [data-testid="stVerticalBlock"] > div { animation: none; }
+header[data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer { display: none; }
+.block-container { max-width: 1220px; padding: 2.2rem 2.3rem 5rem; }
+h1, h2, h3, h4 {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: var(--ink) !important;
+  letter-spacing: -0.035em;
+  font-weight: 500;
 }
-
-.hero {
-  border: 1px solid var(--hairline); border-radius: 18px;
-  padding: 30px 32px 26px; margin-bottom: 20px;
-  background:
-    radial-gradient(560px 240px at 90% -25%, rgba(34,211,238,.10), transparent 66%),
-    var(--obsidian-2);
+p, li, label, span, div { color: var(--ink); }
+a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(34,211,238,.35); }
+a:hover { border-bottom-color: var(--cyan); }
+a, button, .metric, .panel, .verdict, .stage {
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
-.hero .tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--cyan); margin: 0 0 14px 0;
+.masthead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 1rem; padding: .2rem 0 1rem; border-bottom: 1px solid var(--hairline);
 }
-.hero h1 {
-  margin: 0 0 12px 0; font-size: clamp(30px, 4.6vw, 42px);
-  letter-spacing: -0.04em; line-height: 1.02; max-width: 18ch;
+.wordmark { font-size: 12px; letter-spacing: .18em; font-weight: 600; color: var(--ink); }
+.mastmeta { display: flex; gap: 1.4rem; color: var(--muted); font-size: 11px; }
+.eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--emerald); font-size: 10px; letter-spacing: .17em;
+  text-transform: uppercase; margin-bottom: .9rem;
 }
-.hero .lede { color: var(--muted); font-size: 15px; line-height: 1.72; max-width: 62ch; margin: 0; }
-
-.tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--emerald); margin-bottom: 10px;
+.hero { padding: clamp(3.8rem, 8vw, 7.5rem) 0 2.8rem; border-bottom: 1px solid var(--hairline); }
+.display {
+  font-size: clamp(3.2rem, 8vw, 7rem); line-height: .94; letter-spacing: -.065em;
+  max-width: 980px; margin: 0 0 1.5rem;
 }
-.lede { color: var(--muted); font-size: 15px; line-height: 1.75; max-width: 680px; }
-.note {
-  border-left: 2px solid var(--cyan); padding: 2px 0 2px 14px;
-  color: var(--muted); font-size: 13px; line-height: 1.7;
+.display em { font-style: italic; color: var(--cyan); font-weight: 400; }
+.lede { color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.18rem); line-height: 1.65; max-width: 700px; }
+.hero-foot { display: flex; flex-wrap: wrap; gap: .7rem 1.7rem; margin-top: 2.1rem; color: var(--muted); font-size: 11px; }
+.hero-foot strong { color: var(--ink); font-weight: 500; }
+.metric-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+  margin: 2.1rem 0 3.2rem;
 }
-
-[data-testid="stMetric"] {
+.metric { padding: 1.2rem 1.1rem 1.15rem; border-right: 1px solid var(--hairline); }
+.metric:last-child { border-right: none; }
+.metric-label { color: var(--muted); font-size: 10px; line-height: 1.4; margin-bottom: .55rem; }
+.metric-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(1.4rem, 2.5vw, 2.05rem); color: var(--ink); line-height: 1; letter-spacing: -.04em;
+}
+.metric-value.cyan { color: var(--cyan); }
+.metric-value.emerald { color: var(--emerald); }
+.metric-value.amber { color: var(--amber); }
+.metric-sub { color: var(--muted); font-size: 10px; line-height: 1.4; margin-top: .55rem; }
+.section { padding: 2.6rem 0 .3rem; }
+.section-head {
+  display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 1.2rem;
+  padding: 1.2rem 0 1.1rem; border-top: 1px solid var(--hairline);
+}
+.section-index {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--cyan); font-size: 11px; padding-top: .45rem;
+}
+.section-title { font-size: clamp(1.8rem, 3.3vw, 2.9rem); line-height: 1.03; margin: 0; }
+.section-copy { color: var(--muted); font-size: .96rem; line-height: 1.65; max-width: 780px; margin: .65rem 0 0; }
+.body-copy { color: var(--muted); font-size: .95rem; line-height: 1.7; }
+.body-copy strong, .body-copy b { color: var(--ink); font-weight: 600; }
+.panel {
   background: var(--obsidian-2); border: 1px solid var(--hairline);
-  border-radius: 14px; padding: 16px 18px; transition: border-color .18s ease;
+  padding: 1.2rem 1.25rem; height: 100%;
 }
-[data-testid="stMetric"]:hover { border-color: #2A3644; }
-[data-testid="stMetricLabel"] { color: var(--muted); }
-[data-testid="stMetricValue"] {
-  color: var(--cyan); font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+.panel:hover { border-color: #34465B; }
+.panel-title { color: var(--ink); font-size: 13px; font-weight: 600; margin-bottom: .35rem; }
+.panel-copy { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.stage {
+  border-top: 1px solid var(--hairline); padding: 1rem 0 0; min-height: 8rem;
+}
+.stage-number { color: var(--cyan); font-family: ui-monospace, monospace; font-size: 11px; }
+.stage-title { color: var(--ink); font-size: 1.35rem; margin: .3rem 0 .3rem; }
+.stage-copy { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.verdict { border: 1px solid var(--hairline); padding: 1.25rem 1.3rem 1.2rem; background: var(--obsidian-2); }
+.verdict.accept { border-left: 3px solid var(--emerald); }
+.verdict.reject { border-left: 3px solid var(--amber); }
+.verdict-label { color: var(--muted); font-size: 10px; margin-bottom: .5rem; }
+.verdict-value { font-size: clamp(1.8rem, 3.8vw, 2.8rem); line-height: 1; font-weight: 600; letter-spacing: -.05em; }
+.verdict.accept .verdict-value { color: var(--emerald); }
+.verdict.reject .verdict-value { color: var(--amber); }
+.verdict-detail { color: var(--muted); font-size: 12px; line-height: 1.55; margin-top: .65rem; }
+.probability {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 1; letter-spacing: -.06em; color: var(--cyan);
+}
+.probability-label { color: var(--muted); font-size: 10px; margin-bottom: .5rem; }
+.band { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: .55rem; }
+.rule { border: none; border-top: 1px solid var(--hairline); margin: 1.2rem 0; }
+.caption { color: var(--muted); font-size: 11px; line-height: 1.55; }
+.tag {
+  display: inline-block; border: 1px solid var(--hairline); color: var(--muted);
+  font-size: 10px; padding: .18rem .45rem; margin-right: .3rem;
+}
+.tag.cyan { color: var(--cyan); border-color: rgba(34,211,238,.4); }
+.tag.emerald { color: var(--emerald); border-color: rgba(16,185,129,.4); }
+.footer {
+  display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--hairline);
+  margin-top: 3.8rem; padding-top: 1rem; color: var(--muted); font-size: 10px;
 }
 [data-testid="stSidebar"] { background: var(--obsidian-2); border-right: 1px solid var(--hairline); }
 [data-testid="stSidebar"] * { color: var(--ink); }
-[data-testid="stExpander"] { border: 1px solid var(--hairline); border-radius: 12px; background: var(--obsidian-2); }
-[data-testid="stDataFrame"] { border: 1px solid var(--hairline); border-radius: 12px; }
-div[data-baseweb="radio"] label { color: var(--ink) !important; }
-hr { border-color: var(--hairline); }
+[data-testid="stRadioOption"] > div > div > div:first-child { display: none; }
+[data-testid="stRadioOption"] > div > div { gap: 0; }
+[data-testid="stRadioOption"] { padding: .1rem 0; border-bottom: 1px solid transparent; }
+[data-testid="stRadioOption"]:has(input:checked) { border-bottom-color: var(--cyan); }
+[data-testid="stRadioOption"]:has(input:checked) p { color: var(--cyan) !important; font-weight: 600; }
+[data-testid="stSidebar"] .stRadio label {
+  color: var(--muted) !important; padding: .38rem 0 .38rem .75rem;
+  border-left: 2px solid transparent;
+}
+[data-testid="stSidebar"] .stRadio label:hover { color: var(--ink) !important; }
+[data-testid="stSidebar"] .stRadio label:has(input:checked) {
+  color: var(--ink) !important; border-left-color: var(--cyan);
+}
+[data-testid="stMetric"] { background: var(--obsidian-2); border: 1px solid var(--hairline); padding: .9rem; }
+[data-testid="stMetricLabel"] { color: var(--muted); }
+[data-testid="stMetricValue"] { color: var(--cyan); font-family: ui-monospace, monospace; }
+[data-testid="stDataFrame"] { border: 1px solid var(--hairline); }
+div[data-testid="stExpander"] { border: 1px solid var(--hairline); background: var(--obsidian-2); border-radius: 0; }
+div[data-testid="stAlert"] { background: var(--obsidian-2); border: 1px solid var(--hairline); color: var(--muted); }
+.stSlider [data-baseweb="slider"] div { color: var(--cyan); }
+button[kind="primary"] { background: var(--emerald); border-color: var(--emerald); color: #04120C; }
+@media (max-width: 760px) {
+  .block-container { padding: 1.2rem 1rem 4rem; }
+  .mastmeta { display: none; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric:nth-child(2) { border-right: none; }
+  .metric:nth-child(-n+2) { border-bottom: 1px solid var(--hairline); }
+  .section-head { grid-template-columns: 42px minmax(0, 1fr); gap: .7rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero, .section { animation: rise 420ms ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+}
 </style>
 """
 
@@ -74,71 +176,111 @@ def inject_theme() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
 
 
-def hero(
-    title: str,
-    lede: str,
-    eyebrow: str = "UCI bank marketing · 45,211 contacts",
-    tag: str = "Campaign response",
-) -> None:
+def masthead(artifact: dict) -> None:
+    dataset = artifact.get("dataset", {})
     st.markdown(
-        f'<div class="hero"><p class="tag">// {escape(tag)}</p>'
-        f'<h1>{escape(title)}</h1><p class="lede">{escape(lede)}</p>'
-        f'<p class="tag" style="color:#64748B;margin:14px 0 0 0">{escape(eyebrow)}</p></div>',
+        f"""
+        <div class="masthead">
+          <div class="wordmark">MOAZ / BANK CAMPAIGN</div>
+          <div class="mastmeta">
+            <span>UCI Bank Marketing</span>
+            <span>{dataset.get('rows', 45211):,} contacts</span>
+            <span>Portugal, 2008 to 2010</span>
+          </div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
 
-def counter_band(items: list[tuple[str, float, str]], height: int = 116) -> None:
-    """Counters that count up once, inside their own iframe.
+def hero(title: str, lede: str, eyebrow: str, stats: list[tuple[str, str]]) -> None:
+    foot = "".join(f"<span><strong>{value}</strong> {label}</span>" for value, label in stats)
+    st.markdown(
+        f"""
+        <div class="hero">
+          <div class="eyebrow">{eyebrow}</div>
+          <h1 class="display">{title}</h1>
+          <p class="lede">{lede}</p>
+          <div class="hero-foot">{foot}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    Streamlit strips <script> from markdown, so the animation lives in a
-    components iframe with a transparent body. Reduced-motion visitors see
-    the final numbers immediately.
-    """
-    cells = []
-    for label, value, note in items:
-        decimals = 0 if float(value).is_integer() else 3
-        cells.append(
-            f'<div class="cell"><div class="value" data-v="{value}" data-d="{decimals}">0</div>'
-            f'<div class="label">{escape(label)}</div>'
-            f'<div class="note">{escape(note)}</div></div>'
+
+def metrics(items: list[tuple[str, str, str, str]]) -> None:
+    cards = []
+    for label, value, sub, tone in items:
+        cards.append(
+            f'<div class="metric"><div class="metric-label">{label}</div>'
+            f'<div class="metric-value {tone}">{value}</div>'
+            f'<div class="metric-sub">{sub}</div></div>'
         )
-
-    html = f"""
-<div class="band">{''.join(cells)}</div>
-<style>
-  html, body {{ margin: 0; background: transparent; }}
-  .band {{ display: grid; grid-template-columns: repeat({len(items)}, 1fr); gap: 12px;
-           font-family: Inter, ui-sans-serif, system-ui, sans-serif; }}
-  .cell {{ background: #0D1219; border: 1px solid #1E2938; border-radius: 14px; padding: 14px 16px; }}
-  .value {{ color: #E8EEF6; font-size: 26px; font-weight: 650; letter-spacing: -.03em;
-            font-variant-numeric: tabular-nums; line-height: 1; }}
-  .label {{ color: #94A6BB; font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
-            margin-top: 8px; }}
-  .note {{ color: #64748B; font-size: 10.5px; margin-top: 3px; line-height: 1.4; }}
-</style>
-<script>
-  const fmt = (v, d) => v.toLocaleString('en-US',
-    {{ minimumFractionDigits: d, maximumFractionDigits: d }});
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.value').forEach((el) => {{
-    const target = parseFloat(el.dataset.v || '0');
-    const dec = parseInt(el.dataset.d || '0', 10);
-    if (reduce) {{ el.textContent = fmt(target, dec); return; }}
-    const t0 = performance.now(), dur = 850;
-    const tick = (t) => {{
-      const p = Math.min(1, (t - t0) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(target * eased, dec);
-      if (p < 1) requestAnimationFrame(tick);
-    }};
-    requestAnimationFrame(tick);
-  }});
-</script>
-"""
-    components.html(html, height=height, scrolling=False)
+    st.markdown(f'<div class="metric-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-def methodology(title: str, body: str) -> None:
-    with st.expander(f"// {title}"):
-        st.markdown(body)
+def section(number: str, title: str, copy: str) -> None:
+    st.markdown(
+        f"""
+        <div class="section-head">
+          <div class="section-index">{number}</div>
+          <div><h2 class="section-title">{title}</h2><p class="section-copy">{copy}</p></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def panel(title: str, copy: str) -> None:
+    st.markdown(
+        f'<div class="panel"><div class="panel-title">{title}</div>'
+        f'<div class="panel-copy">{copy}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def verdict(accepted: bool, probability: float, threshold: float, detail: str) -> None:
+    klass = "accept" if accepted else "reject"
+    label = "Call" if accepted else "Do not call"
+    st.markdown(
+        f"""
+        <div class="verdict {klass}">
+          <div class="verdict-label">Decision at threshold {threshold:.2f}</div>
+          <div class="verdict-value">{label}</div>
+          <div class="verdict-detail">{detail}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def footer(artifact: dict) -> None:
+    st.markdown(
+        f"""
+        <div class="footer">
+          <span>Moaz Alhomsi. Bank campaign study.</span>
+          <span>{artifact.get('protocol', {}).get('outer_splits', 5)} outer folds. Artifact {artifact.get('schema_version', '')}.</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def chart_style(chart, height: int = 300):
+    return (
+        chart.properties(height=height, background="transparent")
+        .configure_view(stroke=None)
+        .configure_axis(
+            labelColor=MUTED, titleColor=MUTED, gridColor="#1A2432",
+            domainColor=HAIRLINE, tickColor=HAIRLINE,
+            labelFont="Inter", titleFont="Inter", labelFontSize=10, titleFontSize=10, titlePadding=10,
+        )
+        .configure_legend(
+            labelColor=MUTED, titleColor=MUTED, labelFont="Inter", titleFont="Inter",
+            labelFontSize=10, titleFontSize=10, orient="top",
+        )
+    )
+
+
+def fmt(value: float, digits: int = 3) -> str:
+    return f"{value:.{digits}f}"

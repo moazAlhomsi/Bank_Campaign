@@ -1,100 +1,159 @@
-"""Bank term-deposit response: explore the data, then score the campaign."""
-import pandas as pd
+"""Bank term-deposit campaign: leakage-aware analytics and a live ROI calculator."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
 import streamlit as st
 
 from EDA_model import run_EDA_model
-from ML_model import run_ML_model
-from ui import counter_band, hero, inject_theme, methodology
+from ML_model import run_ML_model, run_calculator
+from ui import footer, hero, inject_theme, masthead, metrics, panel, section
 
-st.set_page_config(page_title="Bank campaign", page_icon="◍", layout="wide")
+ROOT = Path(__file__).resolve().parent
+SOURCE = "https:" + "/" * 2 + "archive.ics.uci.edu/dataset/222/bank+marketing"
+
+st.set_page_config(page_title="Bank campaign, measured", page_icon="◈", layout="wide")
 inject_theme()
 
 
 @st.cache_data(show_spinner=False)
-def campaign_facts() -> tuple[int, int, int]:
-    """Counts read off the shipped files, so the header cannot drift from the data."""
-    with open("data/Bank_Portugal.csv", "rb") as fh:
-        contacts = sum(1 for _ in fh) - 1
-    y_train = pd.read_csv("data/y_train.csv").iloc[:, 1].to_numpy()
-    y_test = pd.read_csv("data/y_test.csv").iloc[:, 1].to_numpy()
-    features = len(pd.read_csv("data/x_train.csv", nrows=1).columns) - 1
-    return contacts, int(y_train.sum() + y_test.sum()), features
+def load_artifact() -> tuple[dict, dict]:
+    artifact = json.loads((ROOT / "artifacts" / "bank_benchmarks.json").read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / "models" / "feature_schema.json").read_text(encoding="utf-8"))
+    return artifact, schema
+
+
+try:
+    ARTIFACT, SCHEMA = load_artifact()
+except FileNotFoundError:
+    st.error("The research artifact is missing. Run scripts/train_local_artifacts.py first.")
+    st.stop()
+
+masthead(ARTIFACT)
 
 with st.sidebar:
     st.markdown("### Bank campaign")
-    choice = st.radio("Section", ["About", "Explore the data", "Models"], label_visibility="collapsed")
+    st.caption("45,211 contacts. A term deposit is the positive class.")
+    page = st.radio(
+        "Section",
+        ["Overview", "Data and pipeline", "Benchmarks", "Calculator"],
+        label_visibility="collapsed",
+    )
     st.markdown("---")
-    st.caption("UCI Bank Marketing, Portugal. 45,211 contacts.")
+    st.caption("Pre-call excludes duration. Post-call includes it as a leakage benchmark.")
+    st.link_button("Source dataset", SOURCE)
 
-if choice == "About":
+if page == "Overview":
+    pre = next(row for row in ARTIFACT["leaderboard"]["pre_call"] if row["model"] == "logistic")
     hero(
-        "Who picks up the phone?",
-        "A term-deposit campaign run by phone, scored by two classifiers. The useful question "
-        "is not who might subscribe. It is which contacts are worth the call.",
-    )
-    st.markdown(
-        "The campaign data covers 45,211 contacts between 2008 and 2010. Most of them said no. "
-        "About 11% opened a term deposit, and that imbalance shapes every choice in the model: "
-        "accuracy is a poor guide, and the threshold is a business decision."
-    )
-
-    contacts, subscribers, features = campaign_facts()
-    counter_band(
+        "Who is worth the call?",
+        "A term-deposit campaign from a Portuguese retail bank. The question is not who might subscribe; it is "
+        "which contacts are worth dialing before the phone is picked up.",
+        "CAMPAIGN ANALYTICS, 45,211 CONTACTS",
         [
-            ("Contacts", contacts, "cold calls, 2008-2010"),
-            ("Subscribed", subscribers, "opened a term deposit"),
-            ("Features", features, "after one-hot encoding"),
-        ]
+            (f"{ARTIFACT['dataset']['rows']:,}", "contacts"),
+            (f"{ARTIFACT['dataset']['positive_rate']:.1%}", "subscribed"),
+            (f"{pre['roc_auc']:.3f}", "live pre-call ROC-AUC"),
+            ("5", "models compared"),
+        ],
     )
+    paired = ARTIFACT["leakage"]["paired"]
+    metrics([
+        ("Outer folds", str(ARTIFACT["protocol"]["outer_splits"]), "Stratified, fixed seed", ""),
+        ("Pre-call ROC-AUC", f"{paired['pre_call']['roc_auc']['mean']:.3f}", "Paired logistic, duration excluded", "cyan"),
+        ("Post-call ROC-AUC", f"{paired['post_call']['roc_auc']['mean']:.3f}", "Paired logistic, duration included", "emerald"),
+        ("Duration gap", f"+{paired['delta_roc_auc']:.3f}", "Duration-only AUC {:.3f}".format(ARTIFACT["leakage"]["duration_only"]["roc_auc"]), "amber"),
+    ])
 
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("#### Client attributes")
+    section(
+        "01",
+        "The methodological order",
+        "Raw exploration, then feature engineering, then outlier handling fitted inside each training fold. "
+        "The order is part of the result, not decoration.",
+    )
+    left, middle, right, last = st.columns(4, gap="large")
+    with left:
         st.markdown(
-            "- age, job, marital status, education\n"
-            "- credit default, housing loan, personal loan\n"
-            "- average yearly balance"
+            '<div class="stage"><div class="stage-number">STAGE 01</div>'
+            '<div class="stage-title">Raw data</div>'
+            '<div class="stage-copy">Structure, summary, subscription mix, histogram, Q-Q and box plot for every numeric field.</div></div>',
+            unsafe_allow_html=True,
         )
-        st.markdown("#### This campaign")
+    with middle:
         st.markdown(
-            "- contact type, day, month, call duration\n"
-            "- number of contacts in this campaign"
+            '<div class="stage"><div class="stage-number">STAGE 02</div>'
+            '<div class="stage-title">Feature engineering</div>'
+            '<div class="stage-copy">The original drop-first one-hot matrix: 42 post-call columns, 41 pre-call columns.</div></div>',
+            unsafe_allow_html=True,
         )
-    with col2:
-        st.markdown("#### Previous campaign")
+    with right:
         st.markdown(
-            "- days since the last contact\n"
-            "- number of earlier contacts\n"
-            "- outcome of the previous campaign"
+            '<div class="stage"><div class="stage-number">STAGE 03</div>'
+            '<div class="stage-title">Outlier handling</div>'
+            '<div class="stage-copy">Winsorization, IQR capping and isolation forest are compared after engineering, inside the training folds.</div></div>',
+            unsafe_allow_html=True,
         )
-        st.markdown("#### Target")
-        st.markdown("`subscribe`: yes if the client opened a term deposit.")
+    with last:
+        st.markdown(
+            '<div class="stage"><div class="stage-number">STAGE 04</div>'
+            '<div class="stage-title">Decision</div>'
+            '<div class="stage-copy">Isotonic calibration, cumulative gains and a threshold tied to call cost and deposit margin.</div></div>',
+            unsafe_allow_html=True,
+        )
 
-    st.markdown("---")
+    section(
+        "02",
+        "The leakage result",
+        "Duration is the length of the call. It is known only after the outcome is effectively decided, so a model that "
+        "uses it can rank the past but cannot choose who to dial.",
+    )
+    left, right = st.columns([1.1, 1], gap="large")
+    with left:
+        st.markdown(
+            f'<p class="body-copy">The pre-call model excludes duration and scores <strong>{ARTIFACT["leakage"]["pre_call"]["metrics"]["roc_auc"]["mean"]:.3f}</strong> '
+            f'ROC-AUC. The post-call benchmark scores <strong>{ARTIFACT["leakage"]["post_call"]["metrics"]["roc_auc"]["mean"]:.3f}</strong>. '
+            f'A logistic model on duration alone reaches <strong>{ARTIFACT["leakage"]["duration_only"]["roc_auc"]:.3f}</strong>. '
+            'That single column explains most of the gap.</p>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            '<p class="body-copy">The toggle in Benchmarks keeps both views side by side. The calculator defaults to the pre-call view; '
+            'the post-call view is available to inspect the inflation directly.</p>',
+            unsafe_allow_html=True,
+        )
+    with right:
+        panel("Pre-call", "The deployable view. All client history and campaign context, no post-dial field.")
+        panel("Post-call", "The benchmark view. Duration is included to quantify leakage, not to rank a live campaign.")
+
+    section(
+        "03",
+        "What was preserved",
+        "The original exploratory panel and the two saved classifiers remain in the repository. The new study adds the validation "
+        "layer and the campaign decision around them.",
+    )
+    left, middle, right = st.columns(3, gap="large")
+    with left:
+        panel("Original visuals", "Numeric and categorical structure, summary statistics, subscription pie, and the histogram, Q-Q and box plot trio.")
+    with middle:
+        panel("Original models", "Logistic regression and the small multilayer perceptron on the fixed saved split, still readable in the original-model panel.")
+    with right:
+        panel("New evidence", "Five-model comparison, fold-local outlier audit, calibration, gains, lift, confusion matrix and per-client contributions.")
+
+    st.markdown('<hr class="rule">', unsafe_allow_html=True)
     st.markdown(
-        "One warning about `duration`. It is the length of the call, and it is only known after "
-        "the call ends. A model that leans on it looks excellent and cannot be used to decide "
-        "who to call. The app keeps it because the saved models were trained with it, and says "
-        "so rather than quietly dropping a feature."
-    )
-    st.link_button("Source dataset", "https://archive.ics.uci.edu/dataset/222/bank+marketing")
-
-    methodology(
-        "How the scores are produced",
-        "Two classifiers were trained on a stratified split of the 45,211 contacts: a "
-        "logistic regression and a small multi-layer perceptron, both on 42 one-hot "
-        "encoded features. The saved models are loaded as they were trained; the app "
-        "does not refit them on every visit.\n\n"
-        "The slider moves the decision threshold, not the model. A contact is called when "
-        "the predicted probability clears the threshold, so the precision and recall you "
-        "see are the arithmetic consequence of that choice on the held-out rows.\n\n"
-        "`duration` is kept in the feature set because the saved models were trained with "
-        "it. It is only known after a call ends, so a production campaign would have to "
-        "drop it and accept a lower AUC.",
+        '<p class="body-copy">Start with <strong>Data and pipeline</strong> for the full exploratory sequence, then '
+        '<strong>Benchmarks</strong> for the leakage comparison, and <strong>Calculator</strong> for the cost-sensitive decision.</p>',
+        unsafe_allow_html=True,
     )
 
-elif choice == "Explore the data":
-    run_EDA_model()
+elif page == "Data and pipeline":
+    run_EDA_model(ARTIFACT)
+
+elif page == "Benchmarks":
+    run_ML_model(ARTIFACT)
 
 else:
-    run_ML_model()
+    run_calculator(ARTIFACT, SCHEMA)
+
+footer(ARTIFACT)
